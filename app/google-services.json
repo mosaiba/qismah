@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "378872879238",
+    "project_id": "qisma-b2a31",
+    "storage_bucket": "qisma-b2a31.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:378872879238:android:d2c957309c3ee943cb1907",
+        "android_client_info": {
+          "package_name": "com.example.qismah"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "378872879238-m0i30fibj1pmfhbbisdhkcitpp1edi6o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBARBdCyyB37TB1B73bLOaKVTVGiiBlUFU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "378872879238-m0i30fibj1pmfhbbisdhkcitpp1edi6o.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

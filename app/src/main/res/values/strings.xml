@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_name">قِسمة</string>
+    <string name="app_tagline">اقسم المصاريف بعدل، بدون وجع راس</string>
+
+    <!-- المصادقة -->
+    <string name="login">تسجيل الدخول</string>
+    <string name="signup">إنشاء حساب</string>
+    <string name="logout">تسجيل الخروج</string>
+    <string name="name">الاسم</string>
+    <string name="email">البريد الإلكتروني</string>
+    <string name="password">كلمة المرور</string>
+    <string name="name_hint">مثال: أحمد محمد</string>
+    <string name="email_hint">example@mail.com</string>
+    <string name="password_hint">6 أحرف على الأقل</string>
+    <string name="no_account">ليس لديك حساب؟</string>
+    <string name="have_account">لديك حساب بالفعل؟</string>
+    <string name="create_account_cta">أنشئ حساباً جديداً</string>
+    <string name="login_cta">ادخل بحسابك</string>
+    <string name="welcome_back">مرحباً بعودتك 👋</string>
+    <string name="join_title">انضم إلى قِسمة</string>
+
+    <!-- المجموعات -->
+    <string name="groups">المجموعات</string>
+    <string name="my_groups">مجموعاتي</string>
+    <string name="create_group">مجموعة جديدة</string>
+    <string name="group_name">اسم المجموعة</string>
+    <string name="group_name_hint">مثال: شقة المعادي، رحلة الساحل</string>
+    <string name="members">الأعضاء</string>
+    <string name="add_member">إضافة عضو</string>
+    <string name="add_by_email">أضف بالبريد الإلكتروني</string>
+    <string name="member_count">عدد الأعضاء</string>
+    <string name="total_spent">إجمالي المصروف</string>
+    <string name="no_groups">لا توجد مجموعات بعد</string>
+    <string name="no_groups_hint">أنشئ مجموعتك الأولى وابدأ تقسيم المصاريف مع أصحابك</string>
+    <string name="group_created">تم إنشاء المجموعة بنجاح</string>
+    <string name="delete_group">حذف المجموعة</string>
+    <string name="delete_group_confirm">هل أنت متأكد من حذف هذه المجموعة؟</string>
+
+    <!-- تفاصيل المجموعة -->
+    <string name="expenses">المصاريف</string>
+    <string name="balances">الأرصدة</string>
+    <string name="debts">تصفية الديون</string>
+    <string name="no_expenses">لا توجد مصاريف بعد</string>
+    <string name="no_expenses_hint">أضف أول مصروف وسيظهر هنا</string>
+    <string name="you_owe">عليك</string>
+    <string name="owes_you">لك</string>
+    <string name="settled">مصفّى — لا ديون</string>
+    <string name="settled_hint">كل الحسابات متطابقة — أحسنت الإدارة!</string>
+    <string name="owes_template">%1$s يدفع لـ %2$s</string>
+
+    <!-- المصروف -->
+    <string name="add_expense">إضافة مصروف</string>
+    <string name="edit_expense">تعديل المصروف</string>
+    <string name="expense_title">عنوان المصروف</string>
+    <string name="expense_title_hint">مثال: عشاء، تاكسي، إيجار</string>
+    <string name="amount">المبلغ</string>
+    <string name="date">التاريخ</string>
+    <string name="category">التصنيف</string>
+    <string name="paid_by">من دفع؟</string>
+    <string name="split_among">التقسيم على</string>
+    <string name="split_type">طريقة التقسيم</string>
+    <string name="split_equal">بالتساوي</string>
+    <string name="split_exact">مبالغ دقيقة</string>
+    <string name="split_percentage">نسب مئوية</string>
+    <string name="split_shares">حصص</string>
+    <string name="expense_saved">تم حفظ المصروف</string>
+    <string name="expense_deleted">تم حذف المصروف</string>
+    <string name="deleted_expense_title">تم حذف «%1$s»</string>
+    <string name="undo">تراجع</string>
+    <string name="remaining">المتبقي</string>
+    <string name="save_blocker_title">أكمل عنوان المصروف أولاً</string>
+    <string name="save_blocker_amount">أدخل مبلغاً صحيحاً أكبر من صفر</string>
+    <string name="save_blocker_payers">طابق مجموع الدافعين مع المبلغ الكلي</string>
+    <string name="save_blocker_split">أكمل الحصص — ما زال هناك مبلغ متبقٍ</string>
+    <string name="total_split">مجموع الحصص</string>
+    <string name="update">تحديث</string>
+    <string name="participants">المشاركون في التقسيم</string>
+    <string name="currency">العملة</string>
+    <string name="payers">الدافعون</string>
+    <string name="payers_hint">حدد من دفع وكم دفع كل واحد — المجموع يجب أن يساوي المبلغ</string>
+    <string name="paid_sum">مجموع المدفوع</string>
+    <string name="group_currency_note">عملة المجموعة</string>
+    <string name="pick_payer_hint">اختر الدافع</string>
+    <string name="equal_preview_hint">الحصة تُحسب تلقائياً بالتساوي</string>
+    <string name="shares_hint">عدد الحصص لكل عضو (مثال: 2 لصاحب النصيب الأكبر)</string>
+
+    <!-- التصنيفات -->
+    <string name="cat_food">طعام</string>
+    <string name="cat_transport">مواصلات</string>
+    <string name="cat_housing">سكن</string>
+    <string name="cat_entertainment">ترفيه</string>
+    <string name="cat_shopping">تسوق</string>
+    <string name="cat_health">صحة</string>
+    <string name="cat_travel">سفر</string>
+    <string name="cat_utilities">مرافق</string>
+    <string name="cat_other">أخرى</string>
+
+    <!-- التسوية -->
+    <string name="settle_up">تصفية</string>
+    <string name="settle_up_title">تصفية دين</string>
+    <string name="settle_from">من (يدفع)</string>
+    <string name="settle_to">إلى (يستلم)</string>
+    <string name="settle_amount">مبلغ التسوية</string>
+    <string name="settle_confirm">تأكيد التسوية</string>
+    <string name="settle_success">تم تسجيل التسوية بنجاح</string>
+    <string name="settle_history">سجل التسويات</string>
+
+    <!-- إشعارات الأصدقاء الواردة -->
+    <string name="friend_events_channel_name">إشعارات الأصدقاء</string>
+    <string name="friend_added_title">صديق جديد 🎉</string>
+    <string name="friend_added_body">%1$s أضافك إلى قائمة أصدقائه</string>
+    <string name="settlement_done_title">تمت التسوية ✓</string>
+    <string name="settlement_done_body">%1$s أكد استلام %2$s منك (مجموعة %3$s)</string>
+
+    <!-- التذكير اليومي المحلي -->
+    <string name="reminders_channel_name">تذكيرات الديون</string>
+    <string name="debts_reminder_title">تذكير بالديون 💰</string>
+    <string name="debts_reminder_body">عليك %1$d دفعات مستحقة في %2$d مجموعات — افتح قِسمة للسداد</string>
+
+    <!-- عام -->
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="delete">حذف</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="ok">حسناً</string>
+    <string name="loading">جاري التحميل…</string>
+    <string name="saving">جاري الحفظ…</string>
+    <string name="today">اليوم</string>
+    <string name="yesterday">أمس</string>
+    <string name="preparing">جاري التجهيز…</string>
+    <string name="offline_notice">أنت غير متصل — التغييرات محفوظة وستُزامَن تلقائياً</string>
+
+    <!-- جهات الاتصال والدعوات -->
+    <string name="invite_to_qisma">دعوة إلى قِسمة</string>
+    <string name="invite">دعوة</string>
+    <string name="search_contacts_hint">ابحث بالاسم أو الرقم…</string>
+    <string name="invite_text">مرحباً %1$s! انضم إليّ في تطبيق قِسمة لتقسيم المصاريف بعدل بيننا بدون حسابات معقدة.</string>
+
+    <!-- الهاتف -->
+    <string name="phone">رقم الهاتف</string>
+    <string name="phone_hint">مثال: 777123456 — يعمل بمفتاح دولتك أو بدونه (+967)</string>
+    <string name="country">الدولة</string>
+    <string name="country_auto">تلقائي (من الشريحة)</string>
+    <string name="phone_required_gate">أكمل رقم هاتفك للمتابعة — به يجدك أصدقاؤك من جهات الاتصال</string>
+    <string name="phone_required_error">رقم الهاتف مطلوب — أدخله أولاً</string>
+
+    <!-- الأصدقاء -->
+    <string name="friends">الأصدقاء</string>
+    <string name="add_friend">إضافة صديق</string>
+    <string name="tab_friends">الأصدقاء</string>
+    <string name="no_friends">لا أصدقاء بعد</string>
+    <string name="no_friends_hint">أضف أصدقاءك بالبريد أو QR أو جهات الاتصال لتختارهم بسرعة عند إنشاء المجموعات</string>
+    <string name="remove_friend">إزالة الصديق</string>
+    <string name="remove_friend_title">إزالة من الأصدقاء؟</string>
+    <string name="search_friends_hint">ابحث بالاسم أو البريد…</string>
+
+    <!-- الملف الشخصي -->
+    <string name="edit_profile">تعديل الملف الشخصي</string>
+    <string name="edit">تعديل</string>
+
+    <!-- الإعدادات -->
+    <string name="settings">الإعدادات</string>
+    <string name="appearance">المظهر</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="app_version">الإصدار</string>
+    <string name="logout_confirm">تسجيل الخروج من حسابك؟ ستبقى بياناتك محفوظة في السحابة.</string>
+
+    <!-- حذف الحساب -->
+    <string name="delete_account">حذف الحساب نهائياً</string>
+    <string name="delete_account_title">حذف الحساب؟</string>
+    <string name="delete_account_warning">سيُحذف حسابك ومستندك وتُزال من كل مجموعاتك نهائياً. هذا الإجراء لا يمكن التراجع عنه.</string>
+    <string name="delete_account_confirm">نعم، احذف حسابي</string>
+    <string name="delete_account_blocked_title">لا يمكن حذف الحساب</string>
+    <string name="delete_account_blocked_body">لك أو عليك مبالغ غير مصفاة في: %1$s. صفّها أولاً ثم حاول مجدداً.</string>
+
+    <!-- سجل النشاط -->
+    <string name="activity">النشاط</string>
+    <string name="no_activity">لا نشاط بعد</string>
+    <string name="no_activity_hint">مصاريفك وتسوياتك في كل المجموعات ستظهر هنا مرتبة بالأحدث</string>
+
+    <!-- صندوق الإشعارات -->
+    <string name="notifications">الإشعارات</string>
+    <string name="no_notifications">لا إشعارات بعد</string>
+    <string name="no_notifications_hint">إضافات الأصدقاء والتسويات وتعديلات المصاريف ستُحفظ هنا</string>
+    <string name="mark_all_read">تعليم الكل كمقروء</string>
+
+    <!-- لوحة المجموعات -->
+    <string name="your_balance">رصيدك</string>
+    <string name="search_groups_hint">ابحث عن مجموعة…</string>
+    <string name="no_results">لا توجد نتائج مطابقة</string>
+
+    <!-- إدارة المجموعة (المنشئ) -->
+    <string name="edit_group">تعديل المجموعة</string>
+    <string name="group_members">أعضاء المجموعة</string>
+    <string name="leave_group">مغادرة المجموعة</string>
+    <string name="leave_confirm">مغادرة هذه المجموعة؟ لن ترى مصاريفها بعد الآن.</string>
+    <string name="has_balance_note">له/عليه مبالغ — لا يمكن الإزالة قبل التصفية</string>
+
+    <!-- إشعارات المصاريف -->
+    <string name="expense_updated_title">تعديل مصروف ✏️</string>
+    <string name="expense_updated_body">%1$s عدّل مصروف “%2$s” في مجموعة %3$s</string>
+    <string name="expense_deleted_title">حذف مصروف 🗑️</string>
+    <string name="expense_deleted_body">%1$s حذف مصروف “%2$s” من مجموعة %3$s</string>
+
+    <!-- العملات -->
+    <string name="currency_egp">ج.م.</string>
+    <string name="currency_sar">ر.س.</string>
+    <string name="currency_aed">د.إ.</string>
+    <string name="currency_yer">ر.ي.</string>
+    <string name="currency_usd">دولار</string>
+
+    <!-- إضافة أعضاء -->
+    <string name="tab_email">بريد</string>
+    <string name="tab_qr">رمز QR</string>
+    <string name="tab_contacts">جهات الاتصال</string>
+    <string name="search_email_hint">ابحث بالبريد الإلكتروني…</string>
+    <string name="add_exact_email">إضافة هذا البريد مباشرة</string>
+    <string name="user_not_registered">غير موجود — اطلب من الشخص فتح التطبيق وتسجيل الدخول أولاً</string>
+    <string name="show_my_code">رمزي</string>
+    <string name="scan_code">مسح رمز</string>
+    <string name="my_code_hint">اعرض رمزك على صديقك ليمسحه وينضم</string>
+    <string name="scan_hint">وجّه الكاميرا نحو رمز QR الخاص بصديقك</string>
+    <string name="camera_permission_title">نحتاج إذن الكاميرا لمسح الرموز</string>
+    <string name="grant_permission">منح الإذن</string>
+    <string name="invalid_qr">هذا الرمز ليس رمز قِسمة صالحاً</string>
+    <string name="contacts_permission_title">نحتاج الوصول لجهات اتصالك لإيجاد أصدقائك</string>
+    <string name="load_contacts">عرض جهات الاتصال</string>
+    <string name="contacts_on_qisma">من جهات اتصالك على قِسمة</string>
+    <string name="contacts_not_registered">%1$d من جهات اتصالك غير مسجلين بعد</string>
+    <string name="no_contacts_found">لا توجد جهات اتصال ببريد إلكتروني</string>
+    <string name="add">إضافة</string>
+    <string name="added">تمت الإضافة ✓</string>
+    <string name="selected_members">الأعضاء المختارون</string>
+    <string name="create">إنشاء</string>
+</resources>
