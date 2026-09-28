@@ -48,6 +48,15 @@
     <string name="settled_hint">كل الحسابات متطابقة — أحسنت الإدارة!</string>
     <string name="owes_template">%1$s يدفع لـ %2$s</string>
 
+    <!-- محادثة المجموعة -->
+    <string name="chat">المحادثة</string>
+    <string name="message_hint">اكتب رسالة… (استخدم @ لمنشن عضو)</string>
+    <string name="send">إرسال</string>
+    <string name="no_messages">لا رسائل بعد</string>
+    <string name="no_messages_hint">ابدأ النقاش — اكتب @ لمنشن عضو معين</string>
+    <string name="chat_send_failed">فشل إرسال الرسالة — تحقق من الاتصال</string>
+    <string name="mention_notify_failed">أُرسلت الرسالة لكن تعذر تنبيه المنشن</string>
+
     <!-- المصروف -->
     <string name="add_expense">إضافة مصروف</string>
     <string name="edit_expense">تعديل المصروف</string>
@@ -143,6 +152,20 @@
     <string name="country_auto">تلقائي (من الشريحة)</string>
     <string name="phone_required_gate">أكمل رقم هاتفك للمتابعة — به يجدك أصدقاؤك من جهات الاتصال</string>
     <string name="phone_required_error">رقم الهاتف مطلوب — أدخله أولاً</string>
+
+    <!-- الوسائط (أفاتار وغلاف) -->
+    <string name="avatar_change">تغيير الصورة</string>
+    <string name="group_cover">صورة الغلاف (اختياري)</string>
+    <string name="cover_change">تغيير الغلاف</string>
+    <string name="cover_remove">إزالة الغلاف</string>
+    <string name="image_invalid">تعذر قراءة الصورة — جرّب صورة أخرى</string>
+    <string name="upload_failed">فشل رفع الصورة — تحقق من الاتصال</string>
+
+    <!-- عطل الخلفية (بوابة الدخول التشخيصية) -->
+    <string name="backend_error_title">تعذر الوصول إلى حسابك</string>
+    <string name="backend_error_auth">رفض الخادم بيانات الدخول (خطأ %1$d). السبب الغالب: ربط Firebase بـ Supabase غير مكتمل — أكمله من لوحة تحكم Supabase ثم أعد المحاولة.</string>
+    <string name="backend_error_keys">مفاتيح Supabase غير مضبوطة في هذا الإصدار من التطبيق.</string>
+    <string name="backend_error_network">تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت ثم أعد المحاولة.</string>
 
     <!-- الأصدقاء -->
     <string name="friends">الأصدقاء</string>

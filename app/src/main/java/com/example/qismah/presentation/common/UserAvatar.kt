@@ -1,5 +1,6 @@
 package com.example.qismah.presentation.common
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -8,7 +9,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,7 +33,9 @@ fun UserAvatar(
     name: String,
     avatarUrl: String,
     modifier: Modifier = Modifier,
-    size: Dp = 56.dp
+    size: Dp = 56.dp,
+    /** Local preview (picked but not yet uploaded) — wins over URL/initials. */
+    preview: androidx.compose.ui.graphics.ImageBitmap? = null
 ) {
     val container = avatarColor(name)
     val context = LocalContext.current
@@ -45,6 +51,9 @@ fun UserAvatar(
             .build()
     }
     val initials = remember(name) { avatarInitials(name) }
+    // Broken/stale URLs (e.g. expired Google photo) must fall back to
+    // initials instead of a blank circle — the reported "no letters" bug.
+    var loadFailed by remember(avatarUrl) { mutableStateOf(false) }
     Box(
         modifier = modifier
             .size(size)
@@ -53,11 +62,20 @@ fun UserAvatar(
             .borderAvatar(),
         contentAlignment = Alignment.Center
     ) {
-        if (imageModel != null) {
+        if (preview != null) {
+            Image(
+                bitmap = preview,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize().clip(CircleShape)
+            )
+        } else if (imageModel != null && !loadFailed) {
             AsyncImage(
                 model = imageModel,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                onSuccess = { loadFailed = false },
+                onError = { loadFailed = true },
                 modifier = Modifier.matchParentSize().clip(CircleShape)
             )
         } else {

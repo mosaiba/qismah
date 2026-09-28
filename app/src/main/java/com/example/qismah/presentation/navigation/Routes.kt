@@ -19,8 +19,13 @@ object Routes {
 
     const val ARG_GROUP_ID = "groupId"
     const val ARG_EXPENSE_ID = "expenseId"
+    const val ARG_TAB = "tab"
 
-    fun groupDetails(groupId: String): String = "$GROUP_DETAILS/$groupId"
+    /** GroupDetails tab indices (must match the TabRow order). */
+    const val GROUP_TAB_CHAT = 4
+
+    fun groupDetails(groupId: String, tab: Int = 0): String =
+        "$GROUP_DETAILS/$groupId?$ARG_TAB=$tab"
 
     fun addExpense(groupId: String): String = "$ADD_EXPENSE/$groupId"
 

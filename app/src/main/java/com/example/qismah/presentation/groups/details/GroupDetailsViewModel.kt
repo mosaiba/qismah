@@ -3,6 +3,7 @@ package com.example.qismah.presentation.groups.details
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.compose.runtime.Immutable
+import com.example.qismah.data.remote.supabase.SupabaseStorageDataSource
 import com.example.qismah.domain.common.AppResult
 import com.example.qismah.domain.model.Expense
 import com.example.qismah.domain.model.Group
@@ -60,6 +61,7 @@ class GroupDetailsViewModel @Inject constructor(
     private val deleteExpense: DeleteExpenseUseCase,
     private val addExpenseUseCase: AddExpenseUseCase,
     private val friendsRepo: FriendRepository,
+    private val storage: SupabaseStorageDataSource,
     getCurrentUser: GetCurrentUserUseCase
 ) : BaseViewModel() {
 
@@ -207,8 +209,13 @@ class GroupDetailsViewModel @Inject constructor(
         }
     }
 
-    /** تعديل اسم/عملة المجموعة — للمنشئ فقط. */
-    fun updateGroup(name: String, currency: String) = launchOp {
+    /** تعديل اسم/عملة/غلاف المجموعة — للمنشئ فقط. */
+    fun updateGroup(
+        name: String,
+        currency: String,
+        coverBytes: ByteArray? = null,
+        removeCover: Boolean = false
+    ) = launchOp {
         val group = ui.value.group ?: return@launchOp
         if (!isCreator()) {
             _messages.emit("تعديل المجموعة متاح لمنشئها فقط")
@@ -218,8 +225,24 @@ class GroupDetailsViewModel @Inject constructor(
             _messages.emit("اسم المجموعة مطلوب")
             return@launchOp
         }
+        var coverUrl = if (removeCover) "" else group.coverUrl
+        if (coverBytes != null) {
+            val webp = com.example.qismah.core.media.ImagePolicy.prepareGroupCover(coverBytes)
+            if (webp == null) {
+                _messages.emit("تعذر قراءة الصورة — جرّب صورة أخرى")
+                return@launchOp
+            }
+            val uploaded = storage.uploadGroupCover(group.id, webp)
+            if (uploaded == null) {
+                _messages.emit("فشل رفع الصورة — تحقق من الاتصال")
+                return@launchOp
+            }
+            coverUrl = uploaded
+        }
         when (
-            val r = groups.updateGroup(group.copy(name = name.trim(), currency = currency))
+            val r = groups.updateGroup(
+                group.copy(name = name.trim(), currency = currency, coverUrl = coverUrl)
+            )
         ) {
             is AppResult.Success -> _messages.emit("تم حفظ بيانات المجموعة")
             is AppResult.Error -> _messages.emit(r.message)

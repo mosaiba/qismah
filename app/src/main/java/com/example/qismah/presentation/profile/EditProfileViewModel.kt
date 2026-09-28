@@ -1,5 +1,7 @@
 package com.example.qismah.presentation.profile
 
+import com.example.qismah.data.remote.supabase.SupabaseStorageDataSource
+import com.example.qismah.core.media.ImagePolicy
 import com.example.qismah.domain.common.AppResult
 import com.example.qismah.domain.common.UiState
 import com.example.qismah.domain.model.User
@@ -18,7 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class EditProfileViewModel @Inject constructor(
     getCurrentUser: GetCurrentUserUseCase,
-    private val updateProfile: UpdateProfileUseCase
+    private val updateProfile: UpdateProfileUseCase,
+    private val storage: SupabaseStorageDataSource
 ) : BaseViewModel() {
 
     private val _user = MutableStateFlow<User?>(null)
@@ -26,6 +29,9 @@ class EditProfileViewModel @Inject constructor(
 
     val name = MutableStateFlow("")
     val phone = MutableStateFlow("")
+
+    /** Raw picked avatar bytes (null = keep current). Compressed on save. */
+    val avatarBytes = MutableStateFlow<ByteArray?>(null)
     /** دولة الرقم المفضلة (من المنتقي) — فارغ = تلقائي */
     val region = MutableStateFlow("")
 
@@ -54,11 +60,28 @@ class EditProfileViewModel @Inject constructor(
             return@launchOp
         }
         _saveState.value = UiState.Loading
+        // Avatar first (Spec §7): square-crop + WebP <=80KB, upsert upload.
+        var avatarUrl = me.avatarUrl
+        val raw = avatarBytes.value
+        if (raw != null) {
+            val webp = ImagePolicy.prepareAvatar(raw)
+            if (webp == null) {
+                _saveState.value = UiState.Error("تعذر قراءة الصورة — جرّب صورة أخرى")
+                return@launchOp
+            }
+            val uploaded = storage.uploadAvatar(me.id, webp)
+            if (uploaded == null) {
+                _saveState.value = UiState.Error("فشل رفع الصورة — تحقق من الاتصال")
+                return@launchOp
+            }
+            avatarUrl = uploaded
+        }
         when (
-            val r = updateProfile(me.id, name.value.trim(), me.avatarUrl, phone.value.trim(), region.value)
+            val r = updateProfile(me.id, name.value.trim(), avatarUrl, phone.value.trim(), region.value)
         ) {
             is AppResult.Success -> {
                 _user.value = r.data
+                avatarBytes.value = null
                 _saveState.value = UiState.Success(Unit)
                 _events.emit("تم حفظ الملف الشخصي")
             }

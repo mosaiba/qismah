@@ -13,3 +13,19 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Hybrid backend secrets (NEVER commit — leaked keys must be rotated)
+supabase/.env
+supabase/.env.local
+supabase.keys.properties
+*firebase-adminsdk*.json
+sa_oneline.txt
+sa_oneline.json
+# Firebase CLI
+.firebase/
+firebase-debug.log
+firestore-debug.log
+# Supabase CLI local state
+supabase/.branches/
+supabase/.temp/
+# Migration tooling
+tools/migrate-firestore/node_modules/

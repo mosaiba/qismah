@@ -6,6 +6,39 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+// Hybrid backend (Spec §2/§6/§7): Supabase URL + anon key.
+// Resolution order (first non-blank wins):
+//   1. -PsupabaseUrl / -PsupabaseAnonKey (CI / CLI builds)
+//   2. supabase.keys.properties at repo root (per-machine, git-ignored,
+//      used by Android Studio's Run button which passes no -P flags)
+//   3. local.properties (same keys, alternative home)
+//   4. SUPABASE_URL / SUPABASE_ANON_KEY env vars
+// empty string = Supabase calls are no-ops (Firestore-only dev mode).
+// NOTE: manual parsing on purpose — java.util.* doesn't resolve in this
+// script's scope, so java.util.Properties can't be used here.
+fun loadSimpleProps(relativePath: String): Map<String, String> {
+    val f = rootProject.file(relativePath)
+    if (!f.exists()) return emptyMap()
+    return f.readLines().mapNotNull { line ->
+        val t = line.trim()
+        if (t.isEmpty() || t.startsWith("#")) return@mapNotNull null
+        val i = t.indexOf('=')
+        if (i <= 0) return@mapNotNull null
+        t.substring(0, i).trim() to t.substring(i + 1)
+    }.toMap()
+}
+val keysFileProps = loadSimpleProps("supabase.keys.properties")
+val localPropsMap = loadSimpleProps("local.properties")
+fun resolveSupaKey(gradleName: String, fileName: String, envName: String): String =
+    (findProperty(gradleName) as String?)?.takeIf { it.isNotBlank() }
+        ?: keysFileProps[fileName]?.takeIf { it.isNotBlank() }
+        ?: localPropsMap[fileName]?.takeIf { it.isNotBlank() }
+        ?: System.getenv(envName)
+        ?: ""
+val supabaseUrl: String = resolveSupaKey("supabaseUrl", "supabaseUrl", "SUPABASE_URL")
+val supabaseAnonKey: String =
+    resolveSupaKey("supabaseAnonKey", "supabaseAnonKey", "SUPABASE_ANON_KEY")
+
 android {
     namespace = "com.example.qismah"
     compileSdk {
@@ -16,10 +49,13 @@ android {
         applicationId = "com.example.qismah"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 22
+        versionName = "1.5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
     }
 
     buildTypes {
@@ -64,6 +100,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.messaging)
 
     // Image loading (avatars)
     implementation(libs.coil.compose)

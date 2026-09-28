@@ -13,14 +13,15 @@ class CreateGroupUseCase @Inject constructor(
         name: String,
         createdBy: String,
         memberIds: List<String>,
-        currency: String = "EGP"
+        currency: String = "EGP",
+        coverUrl: String = ""
     ): AppResult<Group> {
         if (name.isBlank()) return AppResult.Error("اسم المجموعة مطلوب")
         if (createdBy.isBlank()) return AppResult.Error("يجب تسجيل الدخول أولاً")
         if (memberIds.isEmpty()) return AppResult.Error("أضف عضواً واحداً على الأقل")
         // نضمن وجود المنشئ ضمن الأعضاء.
         val members = (memberIds + createdBy).distinct()
-        return repo.createGroup(name.trim(), createdBy, members, currency.ifBlank { "EGP" })
+        return repo.createGroup(name.trim(), createdBy, members, currency.ifBlank { "EGP" }, coverUrl)
     }
 }
 

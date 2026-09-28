@@ -16,11 +16,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.GroupAdd
 import androidx.compose.material.icons.filled.MarkChatRead
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PriceCheck
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -223,15 +227,26 @@ private fun eventIcon(type: String): ImageVector = when (type) {
     "settlement_done" -> Icons.Filled.DoneAll
     "expense_updated" -> Icons.Filled.Edit
     "expense_deleted" -> Icons.Filled.Delete
+    "mention" -> Icons.Filled.AlternateEmail
+    "expense_created" -> Icons.Filled.ReceiptLong
+    "settlement" -> Icons.Filled.PriceCheck
+    "group_added" -> Icons.Filled.GroupAdd
     else -> Icons.Filled.PersonAdd
 }
 
+/**
+ * Inbox text: the three legacy structured kinds keep their field-based
+ * templates (old vague rows stay readable); EVERYTHING else renders the
+ * stored title/body verbatim (Notify v2 writes rich per-kind texts —
+ * money/mention/group_added). Falling back to friend_added text here was
+ * the bug that painted the whole inbox identically.
+ */
 @Composable
 private fun eventTitle(event: FriendEvent): String = when (event.type) {
     "settlement_done" -> stringResource(R.string.settlement_done_title)
     "expense_updated" -> stringResource(R.string.expense_updated_title)
     "expense_deleted" -> stringResource(R.string.expense_deleted_title)
-    else -> stringResource(R.string.friend_added_title)
+    else -> event.fromName.ifBlank { stringResource(R.string.notifications) }
 }
 
 @Composable
@@ -246,5 +261,5 @@ private fun eventBody(event: FriendEvent): String = when (event.type) {
     "expense_deleted" -> stringResource(
         R.string.expense_deleted_body, event.fromName, event.detail, event.groupName
     )
-    else -> stringResource(R.string.friend_added_body, event.fromName)
+    else -> event.detail
 }

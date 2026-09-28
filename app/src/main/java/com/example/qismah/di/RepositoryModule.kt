@@ -1,12 +1,12 @@
 package com.example.qismah.di
 
 import com.example.qismah.data.repository.AuthRepositoryImpl
-import com.example.qismah.data.repository.ExpenseRepositoryImpl
-import com.example.qismah.data.repository.FriendRepositoryImpl
-import com.example.qismah.data.repository.GroupRepositoryImpl
 import com.example.qismah.data.repository.SettingsRepositoryImpl
-import com.example.qismah.data.repository.SettlementRepositoryImpl
-import com.example.qismah.data.repository.UserRepositoryImpl
+import com.example.qismah.data.repository.SupabaseExpenseRepository
+import com.example.qismah.data.repository.SupabaseFriendRepository
+import com.example.qismah.data.repository.SupabaseGroupRepository
+import com.example.qismah.data.repository.SupabaseSettlementRepository
+import com.example.qismah.data.repository.SupabaseUserRepository
 import com.example.qismah.domain.repository.AuthRepository
 import com.example.qismah.domain.repository.ExpenseRepository
 import com.example.qismah.domain.repository.FriendRepository
@@ -33,23 +33,23 @@ abstract class RepositoryModule {
 
     @Singleton
     @Binds
-    abstract fun bindUserRepository(impl: UserRepositoryImpl): UserRepository
+    abstract fun bindUserRepository(impl: SupabaseUserRepository): UserRepository
 
     @Singleton
     @Binds
-    abstract fun bindGroupRepository(impl: GroupRepositoryImpl): GroupRepository
+    abstract fun bindGroupRepository(impl: SupabaseGroupRepository): GroupRepository
 
     @Singleton
     @Binds
-    abstract fun bindExpenseRepository(impl: ExpenseRepositoryImpl): ExpenseRepository
+    abstract fun bindExpenseRepository(impl: SupabaseExpenseRepository): ExpenseRepository
 
     @Singleton
     @Binds
-    abstract fun bindSettlementRepository(impl: SettlementRepositoryImpl): SettlementRepository
+    abstract fun bindSettlementRepository(impl: SupabaseSettlementRepository): SettlementRepository
 
     @Singleton
     @Binds
-    abstract fun bindFriendRepository(impl: FriendRepositoryImpl): FriendRepository
+    abstract fun bindFriendRepository(impl: SupabaseFriendRepository): FriendRepository
 
     @Singleton
     @Binds

@@ -161,7 +161,27 @@ fun LoginScreen(
         ) {
             Text("${stringResource(R.string.no_account)} ${stringResource(R.string.create_account_cta)}")
         }
+        Spacer(Modifier.height(16.dp))
+        BuildFooter()
     }
+}
+
+/**
+ * سطر تشخيصي أسفل الدخول: يحدد النسخة المثبتة فعلياً وحالة مفاتيح
+ * Supabase — حتى نميز فوراً إن كانت النسخة على الهاتف قديمة بلا مفاتيح.
+ */
+@Composable
+private fun BuildFooter() {
+    val supabaseOn = remember {
+        com.example.qismah.data.remote.supabase.SupabaseConfig.isConfigured
+    }
+    Text(
+        text = "v${com.example.qismah.BuildConfig.VERSION_NAME} • Supabase: ${if (supabaseOn) "ON" else "OFF"}",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 /** إطار مشترك لشاشتي الدخول والتسجيل (عنوان + محتوى). */

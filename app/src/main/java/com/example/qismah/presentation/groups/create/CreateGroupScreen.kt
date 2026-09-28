@@ -1,10 +1,14 @@
 package com.example.qismah.presentation.groups.create
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,9 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -33,7 +40,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -41,6 +51,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.qismah.R
 import com.example.qismah.domain.common.UiState
 import com.example.qismah.presentation.common.CurrencyDropdown
+import com.example.qismah.presentation.common.rememberDecodedImage
+import com.example.qismah.presentation.common.rememberImagePicker
 import com.example.qismah.presentation.groups.addmember.AddMemberSheet
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -55,7 +67,10 @@ fun CreateGroupScreen(
     val currency by vm.currency.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
     val state by vm.state.collectAsStateWithLifecycle()
+    val coverBytes by vm.coverBytes.collectAsStateWithLifecycle()
     var showAddMember by remember { mutableStateOf(false) }
+    val pickCover = rememberImagePicker { vm.coverBytes.value = it }
+    val coverPreview = rememberDecodedImage(coverBytes)
 
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
@@ -98,6 +113,47 @@ fun CreateGroupScreen(
                 onSelect = { vm.currency.value = it },
                 modifier = Modifier.fillMaxWidth()
             )
+
+            Text(
+                text = stringResource(R.string.group_cover),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(2f)
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable { pickCover() }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (coverPreview != null) {
+                        Image(
+                            bitmap = coverPreview,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.matchParentSize()
+                        )
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
+                            Text(
+                                text = stringResource(R.string.cover_change),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+            if (coverBytes != null) {
+                OutlinedButton(onClick = { vm.coverBytes.value = null }) {
+                    Text(stringResource(R.string.cover_remove))
+                }
+            }
 
             Text(
                 text = "${stringResource(R.string.selected_members)} (${selected.size})",

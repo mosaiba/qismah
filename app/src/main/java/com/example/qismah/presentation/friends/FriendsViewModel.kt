@@ -54,7 +54,7 @@ class FriendsViewModel @Inject constructor(
     init {
         launchOp { _uid.value = getCurrentUser()?.id }
         // الأحداث الصامتة (QR حضوري): رسالة داخل التطبيق عند فتح شاشة الأصدقاء.
-        // (غير الصامتة يعرضها مراقب النظام FriendEventNotifier)
+                // (غير الصامتة تصل push من دالة notify وقت الإنشاء)
         launchOp {
             _uid.filterNotNull().flatMapLatest { uid: String ->
                 friendsRepo.observeIncomingEvents(uid)

@@ -26,13 +26,21 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
@@ -190,10 +198,24 @@ fun QismaSearchField(
 fun GroupAvatar(
     name: String,
     modifier: Modifier = Modifier,
-    size: Dp = 48.dp
+    size: Dp = 48.dp,
+    /** Group cover: shown cropped to circle, initials on blank/broken URL. */
+    coverUrl: String = ""
 ) {
     val gradients = rememberGroupGradient(name)
     val initials = remember(name) { avatarInitials(name) }
+    val context = LocalContext.current
+    val px = with(LocalDensity.current) { size.roundToPx().coerceAtLeast(48) }
+    val imageModel = remember(coverUrl, px, context) {
+        if (coverUrl.isBlank()) null
+        else ImageRequest.Builder(context)
+            .data(coverUrl)
+            .size(px, px)
+            .memoryCacheKey("$coverUrl-$px")
+            .crossfade(true)
+            .build()
+    }
+    var loadFailed by remember(coverUrl) { mutableStateOf(false) }
     Box(
         modifier = modifier
             .size(size)
@@ -201,12 +223,23 @@ fun GroupAvatar(
             .background(Brush.linearGradient(gradients)),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = initials,
-            style = MaterialTheme.typography.titleLarge,
-            color = Color.White,
-            maxLines = 1
-        )
+        if (imageModel != null && !loadFailed) {
+            AsyncImage(
+                model = imageModel,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onSuccess = { loadFailed = false },
+                onError = { loadFailed = true },
+                modifier = Modifier.matchParentSize().clip(CircleShape)
+            )
+        } else {
+            Text(
+                text = initials,
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+                maxLines = 1
+            )
+        }
     }
 }
 
@@ -236,6 +269,8 @@ fun SummaryHeroCard(
     balanceAmount: Double,
     currency: String,
     membersLabel: String? = null,
+    /** غلاف المجموعة (اختياري): صورة 2:1 خلف النص مع تعتيم للقراءة. */
+    coverUrl: String = "",
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -256,38 +291,66 @@ fun SummaryHeroCard(
                         )
                     )
                 )
-                .padding(18.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = totalLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = scheme.onPrimaryContainer.copy(alpha = 0.75f)
+            if (coverUrl.isNotBlank()) {
+                coil.compose.AsyncImage(
+                    model = coverUrl,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.matchParentSize()
                 )
-                Text(
-                    text = totalValue,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = scheme.onPrimaryContainer,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                // Scrim so the totals stay readable over any photo.
+                Box(
+                    modifier = Modifier.matchParentSize().background(
+                        Brush.verticalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f),
+                                androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.25f)
+                            )
+                        )
+                    )
                 )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+            }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = balanceLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = scheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        text = totalLabel,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = if (coverUrl.isBlank()) scheme.onPrimaryContainer.copy(alpha = 0.75f)
+                        else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f)
                     )
-                    BalancePill(amount = balanceAmount, currency = currency)
-                }
-                if (membersLabel != null) {
                     Text(
-                        text = membersLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onPrimaryContainer.copy(alpha = 0.7f)
+                        text = totalValue,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = if (coverUrl.isBlank()) scheme.onPrimaryContainer
+                        else androidx.compose.ui.graphics.Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = balanceLabel,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (coverUrl.isBlank()) scheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f)
+                        )
+                        BalancePill(amount = balanceAmount, currency = currency)
+                    }
+                    if (membersLabel != null) {
+                        Text(
+                            text = membersLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (coverUrl.isBlank()) scheme.onPrimaryContainer.copy(alpha = 0.7f)
+                            else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f)
+                        )
+                    }
                 }
             }
         }

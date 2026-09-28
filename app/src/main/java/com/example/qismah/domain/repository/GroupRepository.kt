@@ -21,12 +21,14 @@ interface GroupRepository {
     /**
      * @param memberIds قائمة IDs الأعضاء (يجب أن تتضمن المنشئ).
      * @param currency عملة المجموعة (EGP/SAR/YER/...) — تلزم كل مصاريفها.
+     * @param coverUrl غلاف المجموعة (يُرفع بعد الإنشاء عادة — يقبل فارغاً).
      */
     suspend fun createGroup(
         name: String,
         createdBy: String,
         memberIds: List<String>,
-        currency: String = "EGP"
+        currency: String = "EGP",
+        coverUrl: String = ""
     ): AppResult<Group>
 
     suspend fun addMember(groupId: String, userId: String): AppResult<Unit>

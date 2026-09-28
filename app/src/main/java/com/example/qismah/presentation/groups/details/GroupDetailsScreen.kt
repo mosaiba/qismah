@@ -1,14 +1,19 @@
 package com.example.qismah.presentation.groups.details
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -38,6 +44,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -58,6 +65,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -77,18 +86,22 @@ import com.example.qismah.presentation.common.SkeletonList
 import com.example.qismah.presentation.common.SummaryHeroCard
 import com.example.qismah.presentation.common.formatMoney
 import com.example.qismah.presentation.common.relativeDayLabel
+import com.example.qismah.presentation.common.rememberDecodedImage
+import com.example.qismah.presentation.common.rememberImagePicker
 import com.example.qismah.presentation.expenses.add.categoryIcon
+import com.example.qismah.presentation.groups.chat.ChatPane
 import com.example.qismah.presentation.groups.addmember.AddMemberSheet
 import com.example.qismah.ui.theme.Credit
 import com.example.qismah.ui.theme.Debt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun GroupDetailsScreen(
     onBack: () -> Unit,
     onAddExpense: (String) -> Unit,
     onEditExpense: (String, String) -> Unit,
     modifier: Modifier = Modifier,
+    initialTab: Int = 0,
     vm: GroupDetailsViewModel = hiltViewModel()
 ) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -98,7 +111,8 @@ fun GroupDetailsScreen(
         derivedStateOf { myId?.let { ui.balances[it] } ?: 0.0 }
     }
     val isCreator = myId != null && ui.group?.createdBy == myId
-    var tab by remember { mutableIntStateOf(0) }
+    // Deep-link entry tab (mention push -> chat). Keyed so re-navigation resets.
+    var tab by remember(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 4)) }
     var showAddMember by remember { mutableStateOf(false) }
     var debtToSettle by remember { mutableStateOf<SimplifiedDebt?>(null) }
     var showMenu by remember { mutableStateOf(false) }
@@ -159,7 +173,23 @@ fun GroupDetailsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text(ui.group?.name.orEmpty()) },
+                title = {
+                    androidx.compose.foundation.layout.Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        GroupAvatar(
+                            name = ui.group?.name.orEmpty(),
+                            coverUrl = ui.group?.coverUrl.orEmpty(),
+                            size = 36.dp
+                        )
+                        Text(
+                            ui.group?.name.orEmpty(),
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -222,8 +252,11 @@ fun GroupDetailsScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { onAddExpense(vm.groupId) }) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_expense))
+            // Chat tab has its own send box — no expense FAB there.
+            if (tab != 4) {
+                FloatingActionButton(onClick = { onAddExpense(vm.groupId) }) {
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_expense))
+                }
             }
         }
     ) { padding ->
@@ -232,16 +265,21 @@ fun GroupDetailsScreen(
             SkeletonList(Modifier.padding(padding))
         } else {
         Column(Modifier.padding(padding)) {
-            // بطاقة ملخص المجموعة — Hero بتدرج العلامة + شارة الرصيد.
-            SummaryHeroCard(
-                totalLabel = stringResource(R.string.total_spent),
-                totalValue = totalSpentText,
-                balanceLabel = stringResource(R.string.your_balance),
-                balanceAmount = myBalance,
-                currency = heroCurrency,
-                membersLabel = "${ui.group?.members?.size ?: 0} ${stringResource(R.string.members)}",
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
+            // Chat + open keyboard: collapse the hero so the conversation
+            // keeps usable height instead of a squeezed strip.
+            val chatCramped = tab == 4 && WindowInsets.isImeVisible
+            if (!chatCramped) {
+                SummaryHeroCard(
+                    totalLabel = stringResource(R.string.total_spent),
+                    totalValue = totalSpentText,
+                    balanceLabel = stringResource(R.string.your_balance),
+                    balanceAmount = myBalance,
+                    currency = heroCurrency,
+                    membersLabel = "${ui.group?.members?.size ?: 0} ${stringResource(R.string.members)}",
+                    coverUrl = ui.group?.coverUrl.orEmpty(),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
 
             ScrollableTabRow(
                 selectedTabIndex = tab,
@@ -251,6 +289,7 @@ fun GroupDetailsScreen(
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.balances)) })
                 Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.debts)) })
                 Tab(selected = tab == 3, onClick = { tab = 3 }, text = { Text(stringResource(R.string.settle_history)) })
+                Tab(selected = tab == 4, onClick = { tab = 4 }, text = { Text(stringResource(R.string.chat)) })
             }
 
             when (tab) {
@@ -270,6 +309,10 @@ fun GroupDetailsScreen(
                     onSettle = { debtToSettle = it }
                 )
                 3 -> SettlementsPane(ui = ui)
+                4 -> ChatPane(
+                    members = remember(ui.users) { ui.users.values.sortedBy { it.name } },
+                    myId = myId,
+                )
             }
         }
         }
@@ -304,9 +347,10 @@ fun GroupDetailsScreen(
         EditGroupDialog(
             initialName = ui.group?.name.orEmpty(),
             initialCurrency = ui.group?.currency ?: "EGP",
+            initialCoverUrl = ui.group?.coverUrl.orEmpty(),
             onDismiss = { showEditGroup = false },
-            onConfirm = { name, currency ->
-                vm.updateGroup(name, currency)
+            onConfirm = { name, currency, coverBytes, removeCover ->
+                vm.updateGroup(name, currency, coverBytes, removeCover)
                 showEditGroup = false
             }
         )
@@ -737,7 +781,8 @@ private fun SettlementsPane(ui: GroupDetailsUi) {
             contentType = { "settlement" }
         ) { s ->
             SettlementRow(
-                title = "${ui.users[s.paidBy]?.name ?: "…"} → ${ui.users[s.paidTo]?.name ?: "…"}",
+                fromName = remember(s.paidBy, ui.users) { ui.users[s.paidBy]?.name ?: "…" },
+                toName = remember(s.paidTo, ui.users) { ui.users[s.paidTo]?.name ?: "…" },
                 dateLabel = remember(s.date) { relativeDayLabel(s.date) },
                 amountText = remember(s.amount, currency) { formatMoney(s.amount, currency) },
                 modifier = Modifier.animateItem()
@@ -748,7 +793,8 @@ private fun SettlementsPane(ui: GroupDetailsUi) {
 
 @Composable
 private fun SettlementRow(
-    title: String,
+    fromName: String,
+    toName: String,
     dateLabel: String,
     amountText: String,
     modifier: Modifier = Modifier
@@ -766,10 +812,28 @@ private fun SettlementRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleSmall
-                )
+                // Direction-safe payer -> payee: separate Texts + auto-mirrored
+                // icon instead of one "A → B" string, which the bidi algorithm
+                // reorders wrongly with mixed Arabic/Latin names.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        fromName,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.End
+                    )
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        toName,
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Start
+                    )
+                }
                 Text(
                     dateLabel,
                     style = MaterialTheme.typography.bodySmall,
@@ -839,11 +903,16 @@ private fun SettleUpDialog(
 private fun EditGroupDialog(
     initialName: String,
     initialCurrency: String,
+    initialCoverUrl: String,
     onDismiss: () -> Unit,
-    onConfirm: (String, String) -> Unit
+    onConfirm: (String, String, ByteArray?, Boolean) -> Unit
 ) {
     var name by remember(initialName) { mutableStateOf(initialName) }
     var currency by remember(initialCurrency) { mutableStateOf(initialCurrency) }
+    var pickedCover by remember { mutableStateOf<ByteArray?>(null) }
+    var removeCover by remember { mutableStateOf(false) }
+    val pickCover = rememberImagePicker { pickedCover = it; removeCover = false }
+    val pickedPreview = rememberDecodedImage(pickedCover)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -862,11 +931,59 @@ private fun EditGroupDialog(
                     onSelect = { currency = it },
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text(
+                    text = stringResource(R.string.group_cover),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                // Current cover (remote) or fresh pick; tap to replace.
+                val hasCover = pickedCover != null || initialCoverUrl.isNotBlank()
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(2f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { pickCover() }
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        when {
+                            pickedPreview != null -> Image(
+                                bitmap = pickedPreview,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize()
+                            )
+                            initialCoverUrl.isNotBlank() && !removeCover -> coil.compose.AsyncImage(
+                                model = initialCoverUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.matchParentSize()
+                            )
+                            else -> Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { pickCover() }) {
+                        Text(stringResource(R.string.cover_change))
+                    }
+                    if (hasCover && !removeCover) {
+                        TextButton(
+                            onClick = {
+                                if (pickedCover != null) pickedCover = null
+                                else removeCover = true
+                            }
+                        ) {
+                            Text(stringResource(R.string.cover_remove))
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm(name, currency) },
+                onClick = { onConfirm(name, currency, pickedCover, removeCover) },
                 enabled = name.isNotBlank()
             ) {
                 Text(stringResource(R.string.save))

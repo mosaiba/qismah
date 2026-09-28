@@ -1,5 +1,6 @@
 package com.example.qismah.presentation.profile
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +43,8 @@ import com.example.qismah.R
 import com.example.qismah.domain.common.UiState
 import com.example.qismah.presentation.common.CountryCodeDropdown
 import com.example.qismah.presentation.common.UserAvatar
+import com.example.qismah.presentation.common.rememberDecodedImage
+import com.example.qismah.presentation.common.rememberImagePicker
 
 /**
  * تعديل الملف الشخصي: الاسم + الهاتف.
@@ -61,9 +65,12 @@ fun EditProfileScreen(
     val phone by vm.phone.collectAsStateWithLifecycle()
     val region by vm.region.collectAsStateWithLifecycle()
     val saveState by vm.saveState.collectAsStateWithLifecycle()
+    val avatarBytes by vm.avatarBytes.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var phoneGateError by remember(mandatory) { mutableStateOf(false) }
     val context = LocalContext.current
+    val pickAvatar = rememberImagePicker { vm.avatarBytes.value = it }
+    val avatarPreview = rememberDecodedImage(avatarBytes)
 
     // دولة الرقم الافتراضية من الشريحة (مرة واحدة ما لم يختر المستخدم).
     LaunchedEffect(Unit) {
@@ -112,8 +119,13 @@ fun EditProfileScreen(
             UserAvatar(
                 name = name.ifBlank { user?.name.orEmpty() },
                 avatarUrl = user?.avatarUrl.orEmpty(),
-                size = 120.dp
+                preview = avatarPreview,
+                size = 120.dp,
+                modifier = Modifier.clickable { pickAvatar() }
             )
+            TextButton(onClick = { pickAvatar() }) {
+                Text(stringResource(R.string.avatar_change))
+            }
             OutlinedTextField(
                 value = name,
                 onValueChange = { vm.name.value = it },

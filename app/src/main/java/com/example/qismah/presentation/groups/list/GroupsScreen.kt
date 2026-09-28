@@ -186,7 +186,7 @@ private fun GroupRow(card: GroupCardUi, onClick: () -> Unit, modifier: Modifier 
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            GroupAvatar(name = group.name, size = 48.dp)
+            GroupAvatar(name = group.name, coverUrl = group.coverUrl, size = 48.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(

@@ -66,6 +66,8 @@ private val TAB_ROUTES = MAIN_TABS.map { it.route }.toSet()
 @Composable
 fun QismaNavGraph(
     startLoggedIn: Boolean,
+    startGroupId: String = "",
+    startTab: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val nav = rememberNavController()
@@ -74,6 +76,16 @@ fun QismaNavGraph(
     val showBottomBar = currentRoute in TAB_ROUTES
     val notifVm: NotificationsViewModel = hiltViewModel()
     val unread by notifVm.unreadCount.collectAsStateWithLifecycle()
+
+    // Deep link from a push (money/mention): jump straight into the group,
+    // optionally onto a specific tab (mention -> chat tab).
+    androidx.compose.runtime.LaunchedEffect(startLoggedIn, startGroupId, startTab) {
+        if (startLoggedIn && startGroupId.isNotBlank()) {
+            nav.navigate(Routes.groupDetails(startGroupId, startTab)) {
+                launchSingleTop = true
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -172,15 +184,20 @@ fun QismaNavGraph(
                 )
             }
             composable(
-                route = "${Routes.GROUP_DETAILS}/{${Routes.ARG_GROUP_ID}}",
+                route = "${Routes.GROUP_DETAILS}/{${Routes.ARG_GROUP_ID}}?${Routes.ARG_TAB}={${Routes.ARG_TAB}}",
                 arguments = listOf(
-                    navArgument(Routes.ARG_GROUP_ID) { type = NavType.StringType }
+                    navArgument(Routes.ARG_GROUP_ID) { type = NavType.StringType },
+                    navArgument(Routes.ARG_TAB) {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    }
                 )
-            ) {
+            ) { entry ->
                 GroupDetailsScreen(
                     onBack = { nav.popBackStack() },
                     onAddExpense = { id -> nav.navigate(Routes.addExpense(id)) },
-                    onEditExpense = { gid, eid -> nav.navigate(Routes.editExpense(gid, eid)) }
+                    onEditExpense = { gid, eid -> nav.navigate(Routes.editExpense(gid, eid)) },
+                    initialTab = entry.arguments?.getInt(Routes.ARG_TAB) ?: 0
                 )
             }
             composable(
